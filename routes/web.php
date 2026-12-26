@@ -13,4 +13,4 @@ Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 // '/' => http:://127.0.0.1:8002
 
-Route::get('/events', [EventController::class, 'index'])->name('event');
+Route::resource('events', EventController::class);

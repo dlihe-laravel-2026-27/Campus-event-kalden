@@ -1,9 +1,12 @@
 <x-layout title="Events">
-    <h1 class="mb-4">Upcoming events</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Upcoming events</h1>
+        <a href="{{ route('events.create') }}" class="btn btn-primary">New event</a>
+    </div>
 
     <div class="row">
         {{-- @forelse is a foreach with an @empty part for when the list has nothing in it. --}}
-        @forelse ($events as $event)
+        @forelse ($events as $event) 
             <div class="col-md-4 mb-4">
                 <div class="card h-100">
                     <div class="card-body">
