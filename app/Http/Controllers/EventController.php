@@ -19,6 +19,12 @@ class EventController extends Controller
         return view('events.index', ['events' => $events]);
     }
 
+    // show , try to show sinle data. (blade file and controller method show, Route Model Binding)
+    public function show(Event $event): View
+    {
+        return view('events.show', ['event' => $event]);
+    } 
+
     public function create(): View
     {
         return view('events.create', [
@@ -28,13 +34,13 @@ class EventController extends Controller
 
     public function store(EventRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $data = $request->validated(); // data validation
 
-        $data['user_id'] = User::first()->id;
+        $data['user_id'] = User::first()->id; // dummy user fetch and used it for the user_id field
 
-        Event::create($data);
+        Event::create($data);  // Through Event Model it creates the data in database;
 
-        return redirect()->route('events.index');
+        return redirect()->route('events.index');  // redirect to index page
     }
 }
 
