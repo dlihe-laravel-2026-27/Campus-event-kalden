@@ -11,4 +11,15 @@
             <p class="card-text">{{ $event->description }}</p>
         </div>
     </div>
+
+    <div class="d-flex gap-2 mt-3">
+        <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">Edit</a>
+        {{-- Delete changes data, so it must be a form (POST), never a link (GET). --}}
+        <form action="{{ route('events.destroy', $event) }}" method="POST"
+              onsubmit="return confirm('Delete this event?')">
+            @csrf
+            @method('DELETE')
+            <button class="btn btn-outline-danger">Delete</button>
+        </form>
+    </div>
 </x-layout>

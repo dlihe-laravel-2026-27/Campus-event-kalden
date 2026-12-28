@@ -20,8 +20,8 @@ class EventController extends Controller
     }
 
     // show , try to show sinle data. (blade file and controller method show, Route Model Binding)
-    public function show(Event $event): View
-    {
+    public function show(Event $event): View // select * from events where id = 21;
+    {        
         return view('events.show', ['event' => $event]);
     } 
 
@@ -40,7 +40,39 @@ class EventController extends Controller
 
         Event::create($data);  // Through Event Model it creates the data in database;
 
-        return redirect()->route('events.index');  // redirect to index page
+        return redirect()
+            ->route('events.index')
+            ->with('success', 'Event Created');  // redirect to index page
+    }
+
+    public function edit(Event $event): View
+    {
+        return view('events.edit', [
+            'event' => $event,
+            'clubs' => Club::orderBy('name')->get(),
+        ]);
+    }
+
+    public function update(EventRequest $request, Event $event): RedirectResponse
+    {
+        $event->update($request->validated());
+
+        return redirect()
+            ->route('events.show', $event)
+            ->with('success', 'Event Updated'); 
+    }
+
+    public function destroy(Event $event): RedirectResponse
+    {
+        $event->delete();
+        
+        return redirect()
+            ->route('events.index')
+            ->with('success', 'Event Deleted');
     }
 }
 
+
+// $events should match the {event}
+
+// Event (whole table), $event (particular row with the given id)
