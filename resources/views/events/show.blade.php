@@ -7,9 +7,44 @@
             <h1 class="card-title">{{ $event->title }}</h1>
             <p class="mb-1"><strong>When:</strong> {{ $event->starts_at->format('l j F Y, g:i A') }}</p>
             <p class="mb-1"><strong>Where:</strong> {{ $event->venue }}</p>
-            <p><strong>Places:</strong> {{ $event->capacity ?? 'Unlimited' }}</p>
+            {{-- places = 30 , registered user/ Total Capacity = 12/ 30 --}}
+            <p>
+                <strong> Registered : </strong>
+                @if ($event->capacity)
+                    {{ $event->attendees_count }} / {{ $event->capacity }}
+                @else
+                    {{ $event->attendees_count }} (no limit)
+                @endif
+            </p>
             <p class="card-text">{{ $event->description }}</p>
-        </div>
+
+            {{-- Homework: who is coming. $event->attendees is the list of users from event_user. --}}
+            <h2 class="h5 mt-4">Who is coming</h2>
+            <ul>
+                @forelse ($event->attendees as $attendee)
+                    <li>{{ $attendee->name }}</li>
+                @empty
+                    <li class="text-muted">Nobody yet. Be the first!</li>
+                @endforelse
+            </ul>
+            
+            {{-- The right button for Sam. TEMPORARY until Day 7: we act as Sam. --}}
+            @if ($isRegistered)
+                <form action="{{ route('registrations.destroy', $event) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <span class="badge text-bg-success me-2">You are registered</span>
+                    <button class="btn btn-outline-secondary btn-sm">Cancel registration</button>
+                </form>
+            @elseif ($event->isFull())
+                <button type="button" class="btn btn-secondary" disabled>This event is full</button>
+            @else
+                <form action="{{ route('registrations.store', $event) }}" method="POST">
+                    @csrf
+                    <button class="btn btn-success">Register</button>
+                </form>
+            @endif
+        </div> 
     </div>
 
     <div class="d-flex gap-2 mt-3">

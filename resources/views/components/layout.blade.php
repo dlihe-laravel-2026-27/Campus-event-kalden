@@ -38,6 +38,9 @@
                         <a class="nav-link {{ request()->routeIs('events.*') ? 'active' : '' }}" href="{{ route('events.index') }}">Event</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('registrations.index') ? 'active' : '' }}" href="{{ route('registrations.index') }}">My Event</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('clubs.*') ? 'active' : '' }}" href="{{ route('clubs.index') }}">Club</a>
                     </li>
                     <li class="nav-item">
@@ -53,6 +56,12 @@
         @if (session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
+            </div>
+        @endif
+        {{-- The red box: for "already registered" and "full". --}}
+        @if (session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
             </div>
         @endif
         {{ $slot }}

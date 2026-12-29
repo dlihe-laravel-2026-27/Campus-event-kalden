@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Event extends Model
 {
@@ -28,8 +29,25 @@ class Event extends Model
         ];
     }
 
+    // 1 to Many : BelongsTo, HasMany 
     public function club(): BelongsTo
     {
         return $this->belongsTo(Club::class);
+    }
+
+    // Many to Many : BelongsToMany
+    public function attendees(): BelongsToMany // User
+    {
+        return $this->belongsToMany(User::class)->withTimestamps(); 
+        // Event Belongs to many user
+        // withTimeStamps-> created_at, updated_at data feed.
+        // one event has many registered users.
+    }
+
+    public function isFull(): bool
+    {
+        return $this->capacity !== null && $this->attendees()->count() >= $this->capacity; //30 less then 30
+                    // true && true -> true
+                    // false && true -> false
     }
 }

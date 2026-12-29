@@ -14,15 +14,25 @@ class EventController extends Controller
 {
     public function index(): View
     {
-        $events = Event::with('club')->orderBy('starts_at')->paginate(9);
+        // withCount, wiht(), loadCount. Laravel runs sql command.
+        $events = Event::with('club')->withCount('attendees')->orderBy('starts_at')->paginate(9); // withCount() to fetch the registeredCount of all the events. not particular event.
 
         return view('events.index', ['events' => $events]);
     }
 
     // show , try to show sinle data. (blade file and controller method show, Route Model Binding)
     public function show(Event $event): View // select * from events where id = 21;
-    {        
-        return view('events.show', ['event' => $event]);
+    {     
+        // loadCount() is withCount() for one event we already have: it adds attendees_count
+        // with(), withCount(), loadCount() -> to solve the N+1 problem. loadCount() is almost similar to withCount(). We use loadCount now becuase 
+        // we want to fetch the count of all the registered user for the particular event.
+
+        $event->loadCount('attendees');   // count of all the user registered for this event.    $event->attendees_count // attendees_count = number of registered user for the particular event.
+
+        return view('events.show', [
+            'event' => $event,
+            'isRegistered' => $event->attendees()->where('user_id', $this->currentStudent()->id)->exists(), 
+        ]);
     } 
 
     public function create(): View
@@ -55,7 +65,7 @@ class EventController extends Controller
 
     public function update(EventRequest $request, Event $event): RedirectResponse
     {
-        $event->update($request->validated());
+        $event->update($request->validated()); 
 
         return redirect()
             ->route('events.show', $event)

@@ -17,7 +17,14 @@
                         <p class="card-text mb-1"><strong>When:</strong> {{ $event->starts_at->format('D j M Y, g:i A') }}</p>
                         <p class="card-text mb-1"><strong>Where:</strong> {{ $event->venue }}</p>
                         {{-- ?? shows "Unlimited" when capacity is null. --}}
-                        <p class="card-text"><strong>Places:</strong> {{ $event->capacity ?? 'Unlimited' }}</p>
+                        {{-- <p class="card-text"><strong>Places:</strong> {{ $event->capacity ?? 'Unlimited' }}</p> --}}
+                        <p class="card-text">
+                            <strong> Registered: </strong>
+                            @if($event->capacity)
+                                {{ $event->attendees_count }} / {{ $event->capacity }}
+                            @else
+                                {{ $event->attendees_count }} (no limit)
+                            @endif
                     </div>
                 </div>
             </div>
