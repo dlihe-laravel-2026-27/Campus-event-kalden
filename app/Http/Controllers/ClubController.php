@@ -6,6 +6,7 @@ use App\Http\Requests\ClubRequest;
 use App\Models\Club;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Gate;
 
 class ClubController extends Controller
 {
@@ -24,11 +25,13 @@ class ClubController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', Club::class);
         return view('clubs.create');
     }
 
     public function store(ClubRequest $request): RedirectResponse
     {
+        Gate::authorize('create', Club::class);
         Club::create($request->validated());
 
         return redirect()
@@ -38,11 +41,13 @@ class ClubController extends Controller
 
     public function edit(Club $club): View
     {
+        Gate::authorize('update', $club);
         return view('clubs.edit', ['club' => $club]);
     }
 
     public function update(ClubRequest $request, Club $club): RedirectResponse
     {
+        Gate::authorize('update', $club);
         $club->update($request->validated());
 
         return redirect()
@@ -52,6 +57,7 @@ class ClubController extends Controller
 
     public function destroy(Club $club): RedirectResponse
     {
+        Gate::authorize('delete', $club);
         // The events table says cascadeOnDelete, so the club's events are deleted too.
         $club->delete();
 

@@ -17,16 +17,31 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Every seeded user's password is "password" (see UserFactory).
+        // role is not in $fillable, but factories may still set it: they are our code, not a form.
+        User::factory()->create([
+            'name' => 'Ada Admin',
+            'email' => 'admin@example.com',
+            'role' => 'admin',
+        ]);
 
         $organizer = User::factory()->create([
             'name' => 'Olivia Organizer',
             'email' => 'organizer@example.com',
+            'role' => 'organizer',
         ]);
 
+        // A second organizer, to check that organizers edit only their own events.
+        $otherOrganizer = User::factory()->create([
+            'name' => 'Omar Organizer',
+            'email' => 'organizer2@example.com',
+            'role' => 'organizer',
+        ]);
+
+        // No role given, so the column's default makes Sam a student.
         User::factory()->create([
             'name' => 'Sam Student',
-            'email' => 'student@example.com'
+            'email' => 'student@example.com',
         ]);
 
         $clubs = collect([
@@ -35,9 +50,14 @@ class DatabaseSeeder extends Seeder
             Club::create(['name' => 'Debate Society', 'slug' => 'debate-society', 'description' => 'Weekly debates on current topics.']),
         ]);
 
-        // 20 events by our organizer. The fn () runs once per event, so each one gets a random club.
-        Event::factory()->count(20)->create([
+        // 15 events by Olivia and 5 by Omar. The fn () runs once per event, so each one gets a random club.
+        Event::factory()->count(15)->create([
             'user_id' => $organizer->id,
+            'club_id' => fn () => $clubs->random()->id,
+        ]);
+
+        Event::factory()->count(5)->create([
+            'user_id' => $otherOrganizer->id,
             'club_id' => fn () => $clubs->random()->id,
         ]);
     }

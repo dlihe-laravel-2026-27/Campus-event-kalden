@@ -5,16 +5,18 @@
     <p class="text-muted">{{ $club->slug }}</p>
     <p>{{ $club->description }}</p>
 
-    <div class="d-flex gap-2 mb-4">
-        <a href="{{ route('clubs.edit', $club) }}" class="btn btn-primary">Edit</a>
+    @can('update', $club)
+        <div class="d-flex gap-2 mb-4">
+            <a href="{{ route('clubs.edit', $club) }}" class="btn btn-primary">Edit</a>
 
-        <form action="{{ route('clubs.destroy', $club) }}" method="POST"
-              onsubmit="return confirm('Delete this club and all its events?')">
-            @csrf
-            @method('DELETE')
-            <button class="btn btn-outline-danger">Delete</button>
-        </form>
-    </div>
+            <form action="{{ route('clubs.destroy', $club) }}" method="POST"
+                onsubmit="return confirm('Delete this club and all its events?')">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-outline-danger">Delete</button>
+            </form>
+        </div>
+    @endcan
 
     <h2 class="h4">Events</h2>
     <ul>

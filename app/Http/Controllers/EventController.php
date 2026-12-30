@@ -9,6 +9,8 @@ use App\Models\User;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class EventController extends Controller
 {
@@ -31,12 +33,13 @@ class EventController extends Controller
 
         return view('events.show', [
             'event' => $event,
-            'isRegistered' => $event->attendees()->where('user_id', $this->currentStudent()->id)->exists(), 
+            'isRegistered' => $event->attendees()->where('user_id', Auth::id())->exists(), 
         ]);
     } 
 
     public function create(): View
     {
+        Gate::authorize('create', Event::class);
         return view('events.create', [
             'clubs' => Club::orderBy('name')->get(),
         ]);
@@ -44,9 +47,10 @@ class EventController extends Controller
 
     public function store(EventRequest $request): RedirectResponse
     {
+        Gate::authorize('create', Event::class);
         $data = $request->validated(); // data validation
 
-        $data['user_id'] = User::first()->id; // dummy user fetch and used it for the user_id field
+        $data['user_id'] = Auth::id(); // dummy user fetch and used it for the user_id field
 
         Event::create($data);  // Through Event Model it creates the data in database;
 
@@ -57,6 +61,7 @@ class EventController extends Controller
 
     public function edit(Event $event): View
     {
+        Gate::authorize('update', $event);
         return view('events.edit', [
             'event' => $event,
             'clubs' => Club::orderBy('name')->get(),
@@ -65,6 +70,7 @@ class EventController extends Controller
 
     public function update(EventRequest $request, Event $event): RedirectResponse
     {
+        Gate::authorize('update', $event);
         $event->update($request->validated()); 
 
         return redirect()
@@ -74,6 +80,7 @@ class EventController extends Controller
 
     public function destroy(Event $event): RedirectResponse
     {
+        Gate::authorize('destroy', $event);
         $event->delete();
         
         return redirect()

@@ -31,6 +31,17 @@ class User extends Authenticatable
         ];
     }
 
+    // Small helpers, so the policy reads like English: $user->isAdmin().
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin'; 
+    }
+
+    public function isOrganizer(): bool
+    {
+        return $this->role === 'organizer';
+    }
+
     public function registeredEvents(): BelongsToMany
     {
         return $this->belongsToMany(Event::class)->withTimestamps();
